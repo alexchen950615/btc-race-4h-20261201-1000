@@ -165,14 +165,12 @@ await runBars({
       else if (close * 10_000n <= ref * BigInt(10_000 - step)) buyNow = true;
       else if (lots.length === 0 && ret30 >= BigInt(MOMENTUM_BPS) && shortAboveLong()) buyNow = true;
       if (buyNow) {
-        const notional = state.cash < LOT_NOTIONAL ? state.cash : LOT_NOTIONAL;
-        if (notional >= LOT_NOTIONAL) {
-          const id = state.clientId();
-          pendingBuys.set(id, close);
-          ref = close;
-          const order: BuyInput = { side: 'buy', symbol: SYMBOL, notional_quote_units: notional, max_slippage_bps: MAX_SLIPPAGE_BPS, client_id: id };
-          return [order];
-        }
+        // Cash was checked above, so the lot is always exactly LOT_NOTIONAL.
+        const id = state.clientId();
+        pendingBuys.set(id, close);
+        ref = close;
+        const order: BuyInput = { side: 'buy', symbol: SYMBOL, notional_quote_units: LOT_NOTIONAL, max_slippage_bps: MAX_SLIPPAGE_BPS, client_id: id };
+        return [order];
       }
     }
 
